@@ -32,7 +32,8 @@
     radial-gradient(circle at top right, rgba(227, 255, 127, 0.2), transparent 22%);
 }
 
-.agent-connection-page {
+.agent-connection-page,
+.agent-chat-page {
   --accent: #d40028;
   --accent-strong: #a8001f;
   --accent-soft: rgba(212, 0, 40, 0.1);
@@ -66,7 +67,8 @@
     radial-gradient(circle at top right, rgba(227, 255, 127, 0.08), transparent 22%);
 }
 
-.dark .agent-connection-page {
+.dark .agent-connection-page,
+.dark .agent-chat-page {
   --accent: #d40028;
   --accent-strong: #ff8b9c;
   --accent-soft: rgba(212, 0, 40, 0.16);

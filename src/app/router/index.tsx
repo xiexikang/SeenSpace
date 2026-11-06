@@ -98,6 +98,11 @@ const WorkspacePage = lazy(async () => {
   return { default: module.WorkspacePage }
 })
 
+const AgentChatPage = lazy(async () => {
+  const module = await import('../../pages/agent-chat/agent-chat-page')
+  return { default: module.AgentChatPage }
+})
+
 export function AppRouter() {
   return (
     <Suspense
@@ -110,6 +115,7 @@ export function AppRouter() {
       <ApiErrorToast />
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/agent-chat" element={<ProtectedRoute><AgentChatPage /></ProtectedRoute>} />
         <Route path="/agent-connection" element={<ProtectedRoute><AgentConnectionPage /></ProtectedRoute>} />
         <Route
           path="/"
