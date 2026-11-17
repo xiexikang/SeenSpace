@@ -30,7 +30,7 @@ const fieldControlClass =
 const secondaryButtonClass =
   'inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--panel)] px-4 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--panel-elevated)] disabled:cursor-not-allowed disabled:opacity-55'
 const primaryButtonClass =
-  'inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[#b80022] disabled:cursor-not-allowed disabled:opacity-55'
+  'inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-strong)] disabled:cursor-not-allowed disabled:opacity-55'
 
 export function AgentConnectionPage() {
   const [status, setStatus] = useState('等待检查连接')

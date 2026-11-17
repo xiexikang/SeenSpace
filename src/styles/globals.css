@@ -34,9 +34,6 @@
 
 .agent-connection-page,
 .agent-chat-page {
-  --accent: #d40028;
-  --accent-strong: #a8001f;
-  --accent-soft: rgba(212, 0, 40, 0.1);
   --text-secondary: #5d6470;
   --text-muted: #686f79;
 }
@@ -69,9 +66,6 @@
 
 .dark .agent-connection-page,
 .dark .agent-chat-page {
-  --accent: #d40028;
-  --accent-strong: #ff8b9c;
-  --accent-soft: rgba(212, 0, 40, 0.16);
   --text-secondary: #b8bec8;
   --text-muted: #9da4af;
 }
