@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import {
   BookOpen,
   CheckCircle2,
@@ -93,7 +93,7 @@ export function AgentConnectionPage() {
     }
   }
 
-  async function loadRuntime() {
+  const loadRuntime = useCallback(async () => {
     setLoading(true)
     setError('')
     try {
@@ -105,7 +105,11 @@ export function AgentConnectionPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    void Promise.resolve().then(loadRuntime)
+  }, [loadRuntime])
 
   async function sendDebugMessage() {
     if (!message.trim()) {
