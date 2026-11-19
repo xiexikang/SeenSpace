@@ -12,7 +12,7 @@ type ResourceType = 'knowledge' | 'api' | 'database' | 'mcp'
 type Example = { id: string; type: ResourceType; title: string; server: string; path: string; method: string; body: string }
 
 const labels: Record<ResourceType, string> = {
-  knowledge: '知识库检索', api: 'API接口调用', database: '数据库查询', mcp: 'MCP服务调用',
+  knowledge: '知识库', api: 'API接口', database: '数据库', mcp: 'MCP服务',
 }
 const storageKey = 'seenspace-agent-resource-examples'
 const inputClass = 'w-full rounded-[10px] border border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-sm'
@@ -94,11 +94,11 @@ export function ResourceExamples({ runtime, runtimeState, running, onRun }: {
             <Dialog.Title className="text-base font-semibold">{editingId ? '编辑示例' : '添加示例'}</Dialog.Title>
         <label className="grid gap-1 text-sm">类型<select className={inputClass} value={type} onChange={(event) => { const next = event.target.value as ResourceType; setType(next); setServer(resources[next][0]) }}>{types.map((item) => <option key={item} value={item}>{labels[item]}</option>)}</select></label>
         <label className="grid gap-1 text-sm">资源<select className={inputClass} value={server} onChange={(event) => setServer(event.target.value)}>{resources[type].map((item) => <option key={item}>{item}</option>)}</select></label>
-        <label className="grid gap-1 text-sm">示例名称<input className={inputClass} value={title} onChange={(event) => setTitle(event.target.value)} /></label>
+        <label className="grid gap-1 text-sm">示例名称<input className={inputClass} placeholder="请输入 示例名称." value={title} onChange={(event) => setTitle(event.target.value)} /></label>
         {(type === 'api' || type === 'knowledge') && <><label className="grid gap-1 text-sm">请求路径<input className={inputClass} value={path} onChange={(event) => setPath(event.target.value)} placeholder="留空使用资源默认地址" /></label><label className="grid gap-1 text-sm">请求方法<select className={inputClass} value={method} onChange={(event) => setMethod(event.target.value)}><option>POST</option><option>GET</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select></label></>}
         <label className="grid gap-1 text-sm">请求体 JSON<textarea className={`${inputClass} min-h-24 font-mono`} value={body} onChange={(event) => setBody(event.target.value)} placeholder='例如 {"query": "示例问题"}' /></label>
         {error && <p role="alert" className="text-sm text-[var(--accent-strong)]">{error}</p>}
-        <div className="flex justify-end gap-2"><button type="button" className="px-3 py-2 text-sm" onClick={() => setOpen(false)}>取消</button><button type="button" className="rounded-full border border-[var(--border)] px-4 py-2 text-sm" onClick={save}>保存示例</button></div>
+        <div className="flex justify-end gap-2"><button type="button" className="rounded-full border border-[var(--border)] px-4 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--panel-soft)]" onClick={() => setOpen(false)}>取消</button><button type="button" className="rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-strong)]" onClick={save}>保存示例</button></div>
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>

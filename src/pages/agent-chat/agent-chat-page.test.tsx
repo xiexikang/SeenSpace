@@ -64,10 +64,10 @@ describe('AgentChatPage', () => {
   })
 
   it.each([
-    ['knowledge', 'knowledgeServers', '知识库检索'],
-    ['api', 'apiServers', 'API接口调用'],
-    ['database', 'databaseServers', '数据库查询'],
-    ['mcp', 'mcpServers', 'MCP服务调用'],
+    ['knowledge', 'knowledgeServers', '知识库'],
+    ['api', 'apiServers', 'API接口'],
+    ['database', 'databaseServers', '数据库'],
+    ['mcp', 'mcpServers', 'MCP服务'],
   ])('adds and runs a %s example', async (type, serversKey, label) => {
     getAgentRuntimeAccessMock.mockResolvedValue({ [type]: { [serversKey]: { service: { url: 'https://example.com' } } } })
     render(<MemoryRouter><AgentChatPage /></MemoryRouter>)
@@ -76,6 +76,7 @@ describe('AgentChatPage', () => {
     fireEvent.click(addButton)
     const dialog = screen.getByRole('dialog', { name: '添加示例' })
     expect(within(dialog).getByRole('option', { name: label })).toBeTruthy()
+    expect(within(dialog).getByPlaceholderText('请输入 示例名称.')).toBeTruthy()
     fireEvent.change(screen.getByLabelText('示例名称'), { target: { value: '我的示例' } })
     fireEvent.change(screen.getByLabelText('请求体 JSON'), { target: { value: '{"query":"hello"}' } })
     fireEvent.click(screen.getByRole('button', { name: '保存示例' }))
