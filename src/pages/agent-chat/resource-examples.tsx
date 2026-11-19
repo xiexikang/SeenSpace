@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { randomId } from '../../shared/utils/random-id'
 import {
   sendAgentRuntimeApi,
   sendAgentRuntimeMcp,
@@ -58,7 +59,7 @@ export function ResourceExamples({ runtime, runtimeState, running, onRun }: {
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error()
       } catch { setError('请求体必须是 JSON 对象。'); return }
     }
-    const example = { id: editingId ?? crypto.randomUUID(), type, title: title.trim(), server, path: path.trim(), method, body: body.trim() }
+    const example = { id: editingId ?? randomId(), type, title: title.trim(), server, path: path.trim(), method, body: body.trim() }
     const next = editingId ? examples.map((item) => item.id === editingId ? example : item) : [...examples, example]
     localStorage.setItem(storageKey, JSON.stringify(next))
     setExamples(next)

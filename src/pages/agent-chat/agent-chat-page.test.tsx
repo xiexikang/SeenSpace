@@ -87,6 +87,21 @@ describe('AgentChatPage', () => {
     expect(localStorage.getItem('seenspace-agent-resource-examples')).toContain('我的示例')
   })
 
+  it('saves an example when randomUUID is unavailable', async () => {
+    vi.stubGlobal('crypto', {})
+    try {
+      getAgentRuntimeAccessMock.mockResolvedValue({ api: { apiServers: { service: { url: 'https://example.com' } } } })
+      render(<MemoryRouter><AgentChatPage /></MemoryRouter>)
+      fireEvent.click(await screen.findByRole('button', { name: '添加示例' }))
+      fireEvent.change(screen.getByLabelText('示例名称'), { target: { value: '兼容示例' } })
+      fireEvent.click(screen.getByRole('button', { name: '保存示例' }))
+      expect(screen.getByRole('button', { name: /兼容示例 ·/ })).toBeTruthy()
+      expect(localStorage.getItem('seenspace-agent-resource-examples')).toContain('兼容示例')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('hides the add button when no resource is configured', async () => {
     render(
       <MemoryRouter>
