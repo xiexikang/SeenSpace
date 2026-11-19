@@ -26,7 +26,6 @@ type LlmDemoId = 'capabilities' | 'summary' | 'ideas'
 type LlmDemo = {
   id: LlmDemoId
   title: string
-  description: string
   prompt: string
 }
 
@@ -43,21 +42,18 @@ const llmDemos: LlmDemo[] = [
   {
     id: 'capabilities',
     title: '了解智能体能力',
-    description: '让智能体介绍自己可以提供哪些帮助。',
-    prompt: '请用三句话介绍你能为用户提供哪些能力。',
+    prompt: '请介绍你能为用户提供哪些帮助。',
   },
   {
     id: 'summary',
     title: '整理一段内容',
-    description: '演示如何把一段材料压缩为三个要点。',
     prompt:
       '请把下面的内容整理成三个清晰要点：SeenSpace 是一款以无限画布为核心的灵感整理工具，用户可以放入网页、图片、便签和标签，并通过连线与分组梳理创意关系。',
   },
   {
     id: 'ideas',
     title: '生成创意方向',
-    description: '演示基于一个主题进行发散。',
-    prompt: '为一个关于城市夜生活的内容企划提供五个不同的创意方向，每个方向用一句话说明。',
+    prompt: '为城市夜生活的内容企划提供一些创意方向。',
   },
 ]
 
@@ -247,9 +243,6 @@ export function AgentChatPage() {
                           )}
                           {demo.title}
                         </span>
-                        <span className="mt-1 block text-[13px] leading-5 text-[var(--text-secondary)]">
-                          {demo.description}
-                        </span>
                       </button>
                     )
                   })}
@@ -275,9 +268,6 @@ export function AgentChatPage() {
               <div className="flex flex-col gap-3 border-b border-[var(--border)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h2 className="text-sm font-semibold">示例对话</h2>
-                  <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-                    每次点击只发送当前示例。
-                  </p>
                 </div>
                 <label className="flex items-center gap-2 text-[13px] text-[var(--text-secondary)]">
                   大模型服务
@@ -304,23 +294,6 @@ export function AgentChatPage() {
                   <div className="flex min-h-full flex-col items-center justify-center text-center">
                     <MessageSquare className="h-6 w-6 text-[var(--text-muted)]" />
                     <h3 className="mt-4 text-xl font-semibold">选择一个示例开始</h3>
-                    <p className="mt-2 max-w-md text-sm leading-6 text-[var(--text-secondary)]">
-                      点击左侧的大模型示例，页面会将预设问题发送到当前智能体网关并展示返回内容。
-                    </p>
-                    <div className="mt-10 grid w-full max-w-2xl gap-5 border-t border-[var(--border)] pt-6 text-left sm:grid-cols-3">
-                      {[
-                        ['选择示例', '从左侧选择一个大模型演示问题。'],
-                        ['调用网关', '后端使用当前智能体配置发送请求。'],
-                        ['查看结果', '返回内容会显示为一轮示例对话。'],
-                      ].map(([title, description]) => (
-                        <div key={title}>
-                          <div className="text-[13px] font-medium text-[var(--text-primary)]">{title}</div>
-                          <p className="mt-1 text-[13px] leading-5 text-[var(--text-secondary)]">
-                            {description}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
                   </div>
                 ) : (
                   <div className="mx-auto flex max-w-3xl flex-col gap-6">

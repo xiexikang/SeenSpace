@@ -287,10 +287,9 @@ export function AgentConnectionPage() {
                   <div>
                     <h2 className="text-base font-semibold text-[var(--text-primary)]">请求调试</h2>
                     <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                      请求通过后端读取当前智能体配置并转发。
+                      请求由后端按当前智能体配置转发。
                     </p>
                   </div>
-                  <span className="text-xs text-[var(--text-secondary)]">响应将显示在右侧</span>
                 </div>
                 <div className="mt-4 flex gap-8 overflow-x-auto overflow-y-hidden" role="tablist" aria-label="调试类型">
                   {[
@@ -734,10 +733,7 @@ function RuntimePanel({
 
       {!hasRuntime ? (
         <div className="border-t border-[var(--border)] px-5 py-4 text-center">
-          <p className="text-xs leading-5 text-[var(--text-secondary)]">
-            获取配置后显示可用服务与资源名称。
-          </p>
-          <button type="button" onClick={onLoadRuntime} className={`${secondaryButtonClass} mt-3`}>
+          <button type="button" onClick={onLoadRuntime} className={secondaryButtonClass}>
             获取运行时配置
           </button>
         </div>
@@ -780,7 +776,7 @@ function DebugOutput({
           <div className="flex min-h-[240px] flex-col items-center justify-center text-center">
             <Terminal className="h-5 w-5 text-[var(--text-muted)]" />
             <p className="mt-3 max-w-64 text-sm leading-6 text-[var(--text-secondary)]">
-              填写请求并发送后，状态码与返回内容会显示在这里。
+              发送请求后查看响应。
             </p>
           </div>
         )}

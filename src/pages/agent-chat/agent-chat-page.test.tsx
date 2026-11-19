@@ -58,7 +58,7 @@ describe('AgentChatPage', () => {
     expect(await screen.findByText('我可以帮助整理、总结和发散创意。')).toBeTruthy()
     expect(screen.getByText('HTTP 200')).toBeTruthy()
     expect(sendAgentRuntimeChatMock).toHaveBeenCalledWith({
-      message: '请用三句话介绍你能为用户提供哪些能力。',
+      message: '请介绍你能为用户提供哪些帮助。',
       llmServer: 'deepseek-flash',
     })
   })
@@ -76,7 +76,7 @@ describe('AgentChatPage', () => {
     fireEvent.click(addButton)
     const dialog = screen.getByRole('dialog', { name: '添加示例' })
     expect(within(dialog).getByRole('option', { name: label })).toBeTruthy()
-    expect(within(dialog).getByPlaceholderText('请输入 示例名称.')).toBeTruthy()
+    expect(within(dialog).getByLabelText('示例名称')).toBeTruthy()
     fireEvent.change(screen.getByLabelText('示例名称'), { target: { value: '我的示例' } })
     fireEvent.change(screen.getByLabelText('请求体 JSON'), { target: { value: '{"query":"hello"}' } })
     fireEvent.click(screen.getByRole('button', { name: '保存示例' }))
