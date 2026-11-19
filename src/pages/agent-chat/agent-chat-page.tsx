@@ -167,23 +167,26 @@ export function AgentChatPage() {
       <LibrarySidebar />
 
       <main className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <header className="border-b border-[var(--border)] bg-[var(--background-elevated)] px-4 py-4 md:px-6">
+        <header className="sticky top-0 z-20 border-b border-[var(--border)] bg-[color:color-mix(in_srgb,var(--background-elevated)_82%,transparent)] px-4 py-3 backdrop-blur-xl md:px-6">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-                智能体示例
-              </h1>
-              <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <Bot className="h-4 w-4 text-[var(--accent)]" />
+                <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+                  智能体示例
+                </h1>
+              </div>
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
                 选择示例，直接查看智能体返回结果。
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 lg:justify-end">
               <RuntimeStatus state={runtimeState} />
               <button
                 type="button"
                 onClick={() => void loadRuntime()}
                 disabled={runtimeState === 'loading'}
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--panel)] px-4 text-sm font-medium hover:bg-[var(--panel-elevated)] disabled:opacity-55"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--panel)] px-4 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--panel-elevated)] disabled:cursor-not-allowed disabled:opacity-55"
               >
                 {runtimeState === 'loading' ? (
                   <LoaderCircle className="h-4 w-4 animate-spin" />
@@ -194,7 +197,7 @@ export function AgentChatPage() {
               </button>
               <Link
                 to="/agent-connection"
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--panel)] px-4 text-sm font-medium hover:bg-[var(--panel-elevated)]"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--panel)] px-4 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--panel-elevated)]"
               >
                 高级调试
                 <ArrowUpRight className="h-4 w-4" />
@@ -398,7 +401,7 @@ function RuntimeStatus({ state }: { state: RuntimeState }) {
     state === 'loading' ? '正在读取配置' : state === 'ready' ? '网关已就绪' : '配置不可用'
 
   return (
-    <span className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--panel-soft)] px-4 text-[13px] font-medium text-[var(--text-secondary)]">
+    <span className="mr-1 inline-flex h-8 items-center gap-2 rounded-full bg-[var(--panel-soft)] px-3 text-xs font-medium text-[var(--text-secondary)]">
       <span
         aria-hidden="true"
         className={`h-1.5 w-1.5 rounded-full ${
