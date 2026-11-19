@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import * as Dialog from '@radix-ui/react-dialog'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import {
   sendAgentRuntimeApi,
@@ -73,12 +74,12 @@ export function ResourceExamples({ runtime, runtimeState, running, onRun }: {
   }
 
   return (
-    <div className="border-b border-[var(--border)] px-5 py-3 md:px-8">
+    <div className="mt-5">
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-medium">资源示例</span>
         {runtimeState === 'ready' && types.length > 0 && <button type="button" className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] px-3 py-1.5 text-sm hover:bg-[var(--panel-soft)]" onClick={() => { setEditingId(null); setTitle(''); setPath(''); setBody(''); setMethod('POST'); setType(types[0]); setServer(resources[types[0]][0]); setError(''); setOpen(true) }}><Plus className="h-4 w-4" />添加示例</button>}
       </div>
-      {examples.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{examples.map((example) => {
+      {examples.length > 0 && <div className="mt-3 flex flex-col gap-2">{examples.map((example) => {
         const available = runtimeState === 'ready' && resources[example.type].includes(example.server)
         return <div key={example.id} className="flex items-center rounded-[10px] border border-[var(--border)]">
           <button type="button" disabled={!available || running} onClick={() => run(example)} className="px-3 py-2 text-left text-sm disabled:opacity-50" title={available ? example.server : '资源不可用，请重新添加示例'}>{example.title} · {labels[example.type]}{runtimeState === 'ready' && !available ? '（资源不可用）' : ''}</button>
@@ -86,7 +87,11 @@ export function ResourceExamples({ runtime, runtimeState, running, onRun }: {
           <button type="button" aria-label={`删除${example.title}`} className="px-2 text-[var(--text-secondary)]" onClick={() => { const next = examples.filter((item) => item.id !== example.id); localStorage.setItem(storageKey, JSON.stringify(next)); setExamples(next) }}><Trash2 className="h-4 w-4" /></button>
         </div>
       })}</div>}
-      {open && <div className="mt-4 grid gap-3 rounded-[14px] bg-[var(--panel-soft)] p-4">
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
+          <Dialog.Content aria-describedby={undefined} className="fixed left-1/2 top-1/2 z-50 grid max-h-[85vh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-3 overflow-y-auto rounded-[20px] border border-[var(--border)] bg-[var(--panel)] p-5 shadow-xl">
+            <Dialog.Title className="text-base font-semibold">{editingId ? '编辑示例' : '添加示例'}</Dialog.Title>
         <label className="grid gap-1 text-sm">类型<select className={inputClass} value={type} onChange={(event) => { const next = event.target.value as ResourceType; setType(next); setServer(resources[next][0]) }}>{types.map((item) => <option key={item} value={item}>{labels[item]}</option>)}</select></label>
         <label className="grid gap-1 text-sm">资源<select className={inputClass} value={server} onChange={(event) => setServer(event.target.value)}>{resources[type].map((item) => <option key={item}>{item}</option>)}</select></label>
         <label className="grid gap-1 text-sm">示例名称<input className={inputClass} value={title} onChange={(event) => setTitle(event.target.value)} /></label>
@@ -94,7 +99,9 @@ export function ResourceExamples({ runtime, runtimeState, running, onRun }: {
         <label className="grid gap-1 text-sm">请求体 JSON<textarea className={`${inputClass} min-h-24 font-mono`} value={body} onChange={(event) => setBody(event.target.value)} placeholder='例如 {"query": "示例问题"}' /></label>
         {error && <p role="alert" className="text-sm text-[var(--accent-strong)]">{error}</p>}
         <div className="flex justify-end gap-2"><button type="button" className="px-3 py-2 text-sm" onClick={() => setOpen(false)}>取消</button><button type="button" className="rounded-full border border-[var(--border)] px-4 py-2 text-sm" onClick={save}>保存示例</button></div>
-      </div>}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </div>
   )
 }

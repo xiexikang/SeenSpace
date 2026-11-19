@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { extractAgentResponseText } from '../../features/agent-chat/agent-response'
@@ -71,8 +71,11 @@ describe('AgentChatPage', () => {
   ])('adds and runs a %s example', async (type, serversKey, label) => {
     getAgentRuntimeAccessMock.mockResolvedValue({ [type]: { [serversKey]: { service: { url: 'https://example.com' } } } })
     render(<MemoryRouter><AgentChatPage /></MemoryRouter>)
-    fireEvent.click(await screen.findByRole('button', { name: '添加示例' }))
-    expect(screen.getByRole('option', { name: label })).toBeTruthy()
+    const addButton = await screen.findByRole('button', { name: '添加示例' })
+    expect(addButton.closest('aside')).toBeTruthy()
+    fireEvent.click(addButton)
+    const dialog = screen.getByRole('dialog', { name: '添加示例' })
+    expect(within(dialog).getByRole('option', { name: label })).toBeTruthy()
     fireEvent.change(screen.getByLabelText('示例名称'), { target: { value: '我的示例' } })
     fireEvent.change(screen.getByLabelText('请求体 JSON'), { target: { value: '{"query":"hello"}' } })
     fireEvent.click(screen.getByRole('button', { name: '保存示例' }))

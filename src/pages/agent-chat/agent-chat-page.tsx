@@ -255,7 +255,19 @@ export function AgentChatPage() {
                   })}
                 </div>
 
-
+                <ResourceExamples runtime={runtime} runtimeState={runtimeState} running={running} onRun={async (demo, request) => {
+                  setActiveDemoId(null)
+                  setRunning(true)
+                  setTurn({ demoId: 'resource', prompt: demo.title, server: demo.server, status: 'running', content: '' })
+                  try {
+                    const result = await request()
+                    setTurn({ demoId: 'resource', prompt: demo.title, server: demo.server, status: 'done', content: extractAgentResponseText(result.data), statusCode: result.status_code })
+                  } catch (cause) {
+                    setTurn({ demoId: 'resource', prompt: demo.title, server: demo.server, status: 'error', content: cause instanceof Error ? cause.message : '示例请求失败。' })
+                  } finally {
+                    setRunning(false)
+                  }
+                }} />
               </div>
             </aside>
 
@@ -285,19 +297,7 @@ export function AgentChatPage() {
                 </label>
               </div>
 
-                <ResourceExamples runtime={runtime} runtimeState={runtimeState} running={running} onRun={async (demo, request) => {
-                  setActiveDemoId(null)
-                  setRunning(true)
-                  setTurn({ demoId: 'resource', prompt: demo.title, server: demo.server, status: 'running', content: '' })
-                  try {
-                    const result = await request()
-                    setTurn({ demoId: 'resource', prompt: demo.title, server: demo.server, status: 'done', content: extractAgentResponseText(result.data), statusCode: result.status_code })
-                  } catch (cause) {
-                    setTurn({ demoId: 'resource', prompt: demo.title, server: demo.server, status: 'error', content: cause instanceof Error ? cause.message : '示例请求失败。' })
-                  } finally {
-                    setRunning(false)
-                  }
-                }} />
+
 
               <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6 md:px-8">
                 {!turn ? (
