@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { randomId } from '../../shared/utils/random-id'
+import { LightToast } from '../../components/shared/light-toast'
 import {
   sendAgentRuntimeApi,
   sendAgentRuntimeMcp,
@@ -48,8 +49,16 @@ export function ResourceExamples({ runtime, runtimeState, running, onRun }: {
   const [method, setMethod] = useState('POST')
   const [body, setBody] = useState('')
   const [error, setError] = useState('')
+  const [savedCount, setSavedCount] = useState(0)
+  const [showSaved, setShowSaved] = useState(false)
   const resources = availableResources(runtime)
   const types = (Object.keys(labels) as ResourceType[]).filter((item) => resources[item].length > 0)
+
+  useEffect(() => {
+    if (!savedCount) return
+    const timeoutId = window.setTimeout(() => setShowSaved(false), 2200)
+    return () => window.clearTimeout(timeoutId)
+  }, [savedCount])
 
   function save() {
     if (!title.trim() || !resources[type].includes(server)) { setError('请填写示例名称并选择资源。'); return }
@@ -63,6 +72,8 @@ export function ResourceExamples({ runtime, runtimeState, running, onRun }: {
     const next = editingId ? examples.map((item) => item.id === editingId ? example : item) : [...examples, example]
     localStorage.setItem(storageKey, JSON.stringify(next))
     setExamples(next)
+    setShowSaved(true)
+    setSavedCount((count) => count + 1)
     setOpen(false)
     setTitle(''); setPath(''); setBody(''); setError('')
   }
@@ -76,6 +87,7 @@ export function ResourceExamples({ runtime, runtimeState, running, onRun }: {
 
   return (
     <div className="mt-5">
+      <LightToast message={showSaved ? '示例已保存' : null} />
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-medium">资源示例</span>
         {runtimeState === 'ready' && types.length > 0 && <button type="button" className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] px-3 py-1.5 text-sm hover:bg-[var(--panel-soft)]" onClick={() => { setEditingId(null); setTitle(''); setPath(''); setBody(''); setMethod('POST'); setType(types[0]); setServer(resources[types[0]][0]); setError(''); setOpen(true) }}><Plus className="h-4 w-4" />添加示例</button>}

@@ -80,6 +80,7 @@ describe('AgentChatPage', () => {
     fireEvent.change(screen.getByLabelText('示例名称'), { target: { value: '我的示例' } })
     fireEvent.change(screen.getByLabelText('请求体 JSON'), { target: { value: '{"query":"hello"}' } })
     fireEvent.click(screen.getByRole('button', { name: '保存示例' }))
+    expect(screen.getByText('示例已保存')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: new RegExp('我的示例 ·') }))
     await screen.findByText('HTTP 200')
     const mock = type === 'api' || type === 'knowledge' ? sendAgentRuntimeApiMock : sendAgentRuntimeMcpMock
