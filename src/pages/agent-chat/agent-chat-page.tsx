@@ -41,7 +41,7 @@ type DemoTurn = {
 const llmDemos: LlmDemo[] = [
   {
     id: 'capabilities',
-    title: '了解智能体能力',
+    title: '了解AI的能力',
     prompt: '请介绍你能为用户提供哪些帮助。',
   },
   {
@@ -53,7 +53,7 @@ const llmDemos: LlmDemo[] = [
   {
     id: 'ideas',
     title: '生成创意方向',
-    prompt: '为城市夜生活的内容企划提供一些创意方向。',
+    prompt: '为汽车自媒体运营的内容企划提供一些创意方向。',
   },
 ]
 
