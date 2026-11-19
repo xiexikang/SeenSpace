@@ -8,6 +8,14 @@ const getAgentRuntimeAccessMock = vi.fn()
 const sendAgentRuntimeChatMock = vi.fn()
 const sendAgentRuntimeApiMock = vi.fn()
 const sendAgentRuntimeMcpMock = vi.fn()
+let storedExamples: Array<Record<string, unknown>> = []
+
+vi.mock('../../lib/api-client', () => ({
+  apiGet: async () => storedExamples,
+  apiPost: async (_path: string, body: Record<string, unknown>) => { storedExamples = [...storedExamples, body]; return body },
+  apiPatch: async (_path: string, body: Record<string, unknown>) => { storedExamples = storedExamples.map((item) => item.id === body.id ? body : item); return body },
+  apiDelete: async (path: string) => { storedExamples = storedExamples.filter((item) => item.id !== decodeURIComponent(path.split('/').pop() ?? '')) },
+}))
 
 vi.mock('../../components/shared/library-sidebar', () => ({
   LibrarySidebar: () => <aside data-testid="library-sidebar" />,
@@ -23,6 +31,7 @@ vi.mock('../../features/auth/services/auth-service', () => ({
 describe('AgentChatPage', () => {
   beforeEach(() => {
     localStorage.clear()
+    storedExamples = []
     sendAgentRuntimeApiMock.mockResolvedValue({ status_code: 200, data: { ok: true } })
     sendAgentRuntimeMcpMock.mockResolvedValue({ status_code: 200, data: { ok: true } })
     getAgentRuntimeAccessMock.mockResolvedValue({
@@ -80,12 +89,12 @@ describe('AgentChatPage', () => {
     fireEvent.change(screen.getByLabelText('示例名称'), { target: { value: '我的示例' } })
     fireEvent.change(screen.getByLabelText('请求体 JSON'), { target: { value: '{"query":"hello"}' } })
     fireEvent.click(screen.getByRole('button', { name: '保存示例' }))
-    expect(screen.getByText('示例已保存')).toBeTruthy()
+    expect(await screen.findByText('示例已保存')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: new RegExp('我的示例 ·') }))
     await screen.findByText('HTTP 200')
     const mock = type === 'api' || type === 'knowledge' ? sendAgentRuntimeApiMock : sendAgentRuntimeMcpMock
     expect(mock).toHaveBeenCalledWith(expect.objectContaining({ resourceType: type, body: { query: 'hello' } }))
-    expect(localStorage.getItem('seenspace-agent-resource-examples')).toContain('我的示例')
+    expect(storedExamples[0]).toEqual(expect.objectContaining({ title: '我的示例' }))
   })
 
   it('saves an example when randomUUID is unavailable', async () => {
@@ -96,11 +105,26 @@ describe('AgentChatPage', () => {
       fireEvent.click(await screen.findByRole('button', { name: '添加示例' }))
       fireEvent.change(screen.getByLabelText('示例名称'), { target: { value: '兼容示例' } })
       fireEvent.click(screen.getByRole('button', { name: '保存示例' }))
-      expect(screen.getByRole('button', { name: /兼容示例 ·/ })).toBeTruthy()
-      expect(localStorage.getItem('seenspace-agent-resource-examples')).toContain('兼容示例')
+      expect(await screen.findByRole('button', { name: /兼容示例 ·/ })).toBeTruthy()
+      expect(storedExamples[0]).toEqual(expect.objectContaining({ title: '兼容示例' }))
     } finally {
       vi.unstubAllGlobals()
     }
+  })
+
+  it('migrates local examples and supports editing and deleting them', async () => {
+    const example = { id: 'legacy-1', type: 'api', title: '旧示例', server: 'service', path: '', method: 'POST', body: '' }
+    localStorage.setItem('seenspace-agent-resource-examples', JSON.stringify([example]))
+    getAgentRuntimeAccessMock.mockResolvedValue({ api: { apiServers: { service: { url: 'https://example.com' } } } })
+    render(<MemoryRouter><AgentChatPage /></MemoryRouter>)
+
+    fireEvent.click(await screen.findByRole('button', { name: '编辑旧示例' }))
+    expect(localStorage.getItem('seenspace-agent-resource-examples')).toBeNull()
+    fireEvent.change(screen.getByLabelText('示例名称'), { target: { value: '更新示例' } })
+    fireEvent.click(screen.getByRole('button', { name: '保存示例' }))
+    fireEvent.click(await screen.findByRole('button', { name: '删除更新示例' }))
+    await waitFor(() => expect(screen.queryByRole('button', { name: '删除更新示例' })).toBeNull())
+    expect(storedExamples).toEqual([])
   })
 
   it('hides the add button when no resource is configured', async () => {

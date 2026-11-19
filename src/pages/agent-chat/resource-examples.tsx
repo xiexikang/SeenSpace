@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { randomId } from '../../shared/utils/random-id'
+import { apiDelete, apiGet, apiPatch, apiPost } from '../../lib/api-client'
 import { LightToast } from '../../components/shared/light-toast'
 import {
   sendAgentRuntimeApi,
@@ -37,9 +38,11 @@ export function ResourceExamples({ runtime, runtimeState, running, onRun }: {
   running: boolean
   onRun: (demo: Example, request: () => Promise<AgentRuntimeChatResponse>) => Promise<void>
 }) {
-  const [examples, setExamples] = useState<Example[]>(() => {
-    try { return JSON.parse(localStorage.getItem(storageKey) || '[]') } catch { return [] }
-  })
+  const [examples, setExamples] = useState<Example[]>([])
+  const [loading, setLoading] = useState(true)
+  const [loadAttempt, setLoadAttempt] = useState(0)
+  const [loadError, setLoadError] = useState('')
+  const [saving, setSaving] = useState(false)
   const [open, setOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [type, setType] = useState<ResourceType>('knowledge')
@@ -55,12 +58,43 @@ export function ResourceExamples({ runtime, runtimeState, running, onRun }: {
   const types = (Object.keys(labels) as ResourceType[]).filter((item) => resources[item].length > 0)
 
   useEffect(() => {
+    async function loadExamples() {
+      try {
+        const stored = localStorage.getItem(storageKey)
+        let legacy: Example[] = []
+        if (stored) {
+          try {
+            const parsed: unknown = JSON.parse(stored)
+            if (!Array.isArray(parsed)) throw new Error()
+            legacy = parsed
+          } catch {
+            throw new Error('本地示例数据无法读取，请检查浏览器中的数据。')
+          }
+        }
+        for (const example of legacy) {
+          await apiPost<Example>('/api/resource-examples', example)
+        }
+        const result = await apiGet<Example[]>('/api/resource-examples')
+        setExamples(result)
+        if (stored) localStorage.removeItem(storageKey)
+        setLoadError('')
+      } catch (cause) {
+        setLoadError(cause instanceof Error ? cause.message : '示例加载失败。')
+        try { setExamples(await apiGet<Example[]>('/api/resource-examples')) } catch { /* Keep the existing list when the request fails. */ }
+      } finally {
+        setLoading(false)
+      }
+    }
+    void loadExamples()
+  }, [loadAttempt])
+
+  useEffect(() => {
     if (!savedCount) return
     const timeoutId = window.setTimeout(() => setShowSaved(false), 2200)
     return () => window.clearTimeout(timeoutId)
   }, [savedCount])
 
-  function save() {
+  async function save() {
     if (!title.trim() || !resources[type].includes(server)) { setError('请填写示例名称并选择资源。'); return }
     if (body.trim()) {
       try {
@@ -69,13 +103,21 @@ export function ResourceExamples({ runtime, runtimeState, running, onRun }: {
       } catch { setError('请求体必须是 JSON 对象。'); return }
     }
     const example = { id: editingId ?? randomId(), type, title: title.trim(), server, path: path.trim(), method, body: body.trim() }
-    const next = editingId ? examples.map((item) => item.id === editingId ? example : item) : [...examples, example]
-    localStorage.setItem(storageKey, JSON.stringify(next))
-    setExamples(next)
-    setShowSaved(true)
-    setSavedCount((count) => count + 1)
-    setOpen(false)
-    setTitle(''); setPath(''); setBody(''); setError('')
+    setSaving(true)
+    try {
+      const saved = editingId
+        ? await apiPatch<Example>(`/api/resource-examples/${encodeURIComponent(editingId)}`, example)
+        : await apiPost<Example>('/api/resource-examples', example)
+      setExamples((current) => editingId ? current.map((item) => item.id === editingId ? saved : item) : [...current, saved])
+      setShowSaved(true)
+      setSavedCount((count) => count + 1)
+      setOpen(false)
+      setTitle(''); setPath(''); setBody(''); setError('')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : '示例保存失败。')
+    } finally {
+      setSaving(false)
+    }
   }
 
   function run(example: Example) {
@@ -90,14 +132,16 @@ export function ResourceExamples({ runtime, runtimeState, running, onRun }: {
       <LightToast message={showSaved ? '示例已保存' : null} />
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-medium">资源示例</span>
-        {runtimeState === 'ready' && types.length > 0 && <button type="button" className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] px-3 py-1.5 text-sm hover:bg-[var(--panel-soft)]" onClick={() => { setEditingId(null); setTitle(''); setPath(''); setBody(''); setMethod('POST'); setType(types[0]); setServer(resources[types[0]][0]); setError(''); setOpen(true) }}><Plus className="h-4 w-4" />添加示例</button>}
+        {runtimeState === 'ready' && !loading && types.length > 0 && <button type="button" className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] px-3 py-1.5 text-sm hover:bg-[var(--panel-soft)]" onClick={() => { setEditingId(null); setTitle(''); setPath(''); setBody(''); setMethod('POST'); setType(types[0]); setServer(resources[types[0]][0]); setError(''); setOpen(true) }}><Plus className="h-4 w-4" />添加示例</button>}
       </div>
+      {loadError && <p className="mt-2 text-sm text-[var(--accent-strong)]">{loadError} <button type="button" className="underline" onClick={() => { setLoading(true); setLoadAttempt((attempt) => attempt + 1) }}>重试</button></p>}
+      {error && !open && <p className="mt-2 text-sm text-[var(--accent-strong)]">{error}</p>}
       {examples.length > 0 && <div className="mt-3 flex flex-col gap-2">{examples.map((example) => {
         const available = runtimeState === 'ready' && resources[example.type].includes(example.server)
         return <div key={example.id} className="flex items-center rounded-[10px] border border-[var(--border)]">
           <button type="button" disabled={!available || running} onClick={() => run(example)} className="px-3 py-2 text-left text-sm disabled:opacity-50" title={available ? example.server : '资源不可用，请重新添加示例'}>{example.title} · {labels[example.type]}{runtimeState === 'ready' && !available ? '（资源不可用）' : ''}</button>
           {types.length > 0 && <button type="button" aria-label={`编辑${example.title}`} className="px-2 text-[var(--text-secondary)]" onClick={() => { const nextType = resources[example.type].length ? example.type : types[0]; setEditingId(example.id); setType(nextType); setServer(resources[nextType].includes(example.server) ? example.server : resources[nextType][0]); setTitle(example.title); setPath(example.path); setMethod(example.method); setBody(example.body); setError(''); setOpen(true) }}><Pencil className="h-4 w-4" /></button>}
-          <button type="button" aria-label={`删除${example.title}`} className="px-2 text-[var(--text-secondary)]" onClick={() => { const next = examples.filter((item) => item.id !== example.id); localStorage.setItem(storageKey, JSON.stringify(next)); setExamples(next) }}><Trash2 className="h-4 w-4" /></button>
+          <button type="button" aria-label={`删除${example.title}`} className="px-2 text-[var(--text-secondary)]" onClick={() => { void apiDelete(`/api/resource-examples/${encodeURIComponent(example.id)}`).then(() => setExamples((current) => current.filter((item) => item.id !== example.id))).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : '示例删除失败。')) }}><Trash2 className="h-4 w-4" /></button>
         </div>
       })}</div>}
       <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -111,7 +155,7 @@ export function ResourceExamples({ runtime, runtimeState, running, onRun }: {
         {(type === 'api' || type === 'knowledge') && <><label className="grid gap-1 text-sm">请求路径<input className={inputClass} value={path} onChange={(event) => setPath(event.target.value)} placeholder="留空使用资源默认地址" /></label><label className="grid gap-1 text-sm">请求方法<select className={inputClass} value={method} onChange={(event) => setMethod(event.target.value)}><option>POST</option><option>GET</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select></label></>}
         <label className="grid gap-1 text-sm">请求体 JSON<textarea className={`${inputClass} min-h-24 font-mono`} value={body} onChange={(event) => setBody(event.target.value)} placeholder='例如 {"query": "示例问题"}' /></label>
         {error && <p role="alert" className="text-sm text-[var(--accent-strong)]">{error}</p>}
-        <div className="flex justify-end gap-2"><button type="button" className="rounded-full border border-[var(--border)] px-4 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--panel-soft)]" onClick={() => setOpen(false)}>取消</button><button type="button" className="rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-strong)]" onClick={save}>保存示例</button></div>
+        <div className="flex justify-end gap-2"><button type="button" className="rounded-full border border-[var(--border)] px-4 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--panel-soft)]" onClick={() => setOpen(false)}>取消</button><button type="button" className="rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-strong)]" disabled={saving} onClick={() => void save()}>保存示例</button></div>
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
