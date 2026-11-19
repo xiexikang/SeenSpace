@@ -76,7 +76,7 @@ describe('AgentChatPage', () => {
     fireEvent.click(addButton)
     const dialog = screen.getByRole('dialog', { name: '添加示例' })
     expect(within(dialog).getByRole('option', { name: label })).toBeTruthy()
-    expect(within(dialog).getByLabelText('示例名称')).toBeTruthy()
+    expect(within(dialog).getByPlaceholderText('请输入示例名称.')).toBeTruthy()
     fireEvent.change(screen.getByLabelText('示例名称'), { target: { value: '我的示例' } })
     fireEvent.change(screen.getByLabelText('请求体 JSON'), { target: { value: '{"query":"hello"}' } })
     fireEvent.click(screen.getByRole('button', { name: '保存示例' }))
