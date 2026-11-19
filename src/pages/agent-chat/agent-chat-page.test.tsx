@@ -6,6 +6,8 @@ import { AgentChatPage } from './agent-chat-page'
 
 const getAgentRuntimeAccessMock = vi.fn()
 const sendAgentRuntimeChatMock = vi.fn()
+const sendAgentRuntimeApiMock = vi.fn()
+const sendAgentRuntimeMcpMock = vi.fn()
 
 vi.mock('../../components/shared/library-sidebar', () => ({
   LibrarySidebar: () => <aside data-testid="library-sidebar" />,
@@ -14,10 +16,15 @@ vi.mock('../../components/shared/library-sidebar', () => ({
 vi.mock('../../features/auth/services/auth-service', () => ({
   getAgentRuntimeAccess: (...args: unknown[]) => getAgentRuntimeAccessMock(...args),
   sendAgentRuntimeChat: (...args: unknown[]) => sendAgentRuntimeChatMock(...args),
+  sendAgentRuntimeApi: (...args: unknown[]) => sendAgentRuntimeApiMock(...args),
+  sendAgentRuntimeMcp: (...args: unknown[]) => sendAgentRuntimeMcpMock(...args),
 }))
 
 describe('AgentChatPage', () => {
   beforeEach(() => {
+    localStorage.clear()
+    sendAgentRuntimeApiMock.mockResolvedValue({ status_code: 200, data: { ok: true } })
+    sendAgentRuntimeMcpMock.mockResolvedValue({ status_code: 200, data: { ok: true } })
     getAgentRuntimeAccessMock.mockResolvedValue({
       llm: {
         llmServers: {
@@ -56,7 +63,27 @@ describe('AgentChatPage', () => {
     })
   })
 
-  it('keeps unfinished integrations visibly reserved', async () => {
+  it.each([
+    ['knowledge', 'knowledgeServers', '知识库检索'],
+    ['api', 'apiServers', 'API接口调用'],
+    ['database', 'databaseServers', '数据库查询'],
+    ['mcp', 'mcpServers', 'MCP服务调用'],
+  ])('adds and runs a %s example', async (type, serversKey, label) => {
+    getAgentRuntimeAccessMock.mockResolvedValue({ [type]: { [serversKey]: { service: { url: 'https://example.com' } } } })
+    render(<MemoryRouter><AgentChatPage /></MemoryRouter>)
+    fireEvent.click(await screen.findByRole('button', { name: '添加示例' }))
+    expect(screen.getByRole('option', { name: label })).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('示例名称'), { target: { value: '我的示例' } })
+    fireEvent.change(screen.getByLabelText('请求体 JSON'), { target: { value: '{"query":"hello"}' } })
+    fireEvent.click(screen.getByRole('button', { name: '保存示例' }))
+    fireEvent.click(screen.getByRole('button', { name: new RegExp('我的示例 ·') }))
+    await screen.findByText('HTTP 200')
+    const mock = type === 'api' || type === 'knowledge' ? sendAgentRuntimeApiMock : sendAgentRuntimeMcpMock
+    expect(mock).toHaveBeenCalledWith(expect.objectContaining({ resourceType: type, body: { query: 'hello' } }))
+    expect(localStorage.getItem('seenspace-agent-resource-examples')).toContain('我的示例')
+  })
+
+  it('hides the add button when no resource is configured', async () => {
     render(
       <MemoryRouter>
         <AgentChatPage />
@@ -64,8 +91,7 @@ describe('AgentChatPage', () => {
     )
 
     await screen.findByText('网关已就绪')
-    expect(screen.getByText('等待补充接口路径与请求 JSON。')).toBeTruthy()
-    expect(screen.getByText('等待补充工具请求与参数。')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: '添加示例' })).toBeNull()
     await waitFor(() => expect(getAgentRuntimeAccessMock).toHaveBeenCalledTimes(1))
   })
 })

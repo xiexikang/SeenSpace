@@ -3,15 +3,11 @@ import { Link } from 'react-router-dom'
 import {
   AlertCircle,
   ArrowUpRight,
-  BookOpen,
   Bot,
-  Code2,
-  Database,
   LoaderCircle,
   MessageSquare,
   Play,
   RefreshCw,
-  Server,
   Trash2,
 } from 'lucide-react'
 import { LibrarySidebar } from '../../components/shared/library-sidebar'
@@ -20,6 +16,7 @@ import {
   sendAgentRuntimeChat,
   type AgentRuntimeAccess,
 } from '../../features/auth/services/auth-service'
+import { ResourceExamples } from './resource-examples'
 import { extractAgentResponseText } from '../../features/agent-chat/agent-response'
 
 type RuntimeState = 'loading' | 'ready' | 'error'
@@ -34,7 +31,7 @@ type LlmDemo = {
 }
 
 type DemoTurn = {
-  demoId: LlmDemoId
+  demoId: LlmDemoId | 'resource'
   prompt: string
   server: string
   status: DemoTurnStatus
@@ -64,12 +61,6 @@ const llmDemos: LlmDemo[] = [
   },
 ]
 
-const reservedDemos = [
-  { title: '知识库检索', description: '等待补充检索请求与示例数据。', icon: BookOpen },
-  { title: 'API接口调用', description: '等待补充接口路径与请求 JSON。', icon: Code2 },
-  { title: '数据库查询', description: '等待补充查询语句与示例数据。', icon: Database },
-  { title: 'MCP服务调用', description: '等待补充工具请求与参数。', icon: Server },
-]
 
 export function AgentChatPage() {
   const [runtime, setRuntime] = useState<AgentRuntimeAccess | null>(null)
@@ -264,26 +255,7 @@ export function AgentChatPage() {
                   })}
                 </div>
 
-                <div className="mb-2 mt-5 px-1 text-[13px] font-medium text-[var(--text-secondary)]">
-                  待补充
-                </div>
-                <div className="space-y-2">
-                  {reservedDemos.map(({ title, description, icon: Icon }) => (
-                    <div
-                      key={title}
-                      aria-disabled="true"
-                      className="rounded-[14px] bg-[var(--panel-soft)] px-4 py-3 opacity-65"
-                    >
-                      <div className="flex items-center gap-2 text-sm font-medium">
-                        <Icon className="h-4 w-4 text-[var(--text-muted)]" />
-                        {title}
-                      </div>
-                      <p className="mt-1 text-[13px] leading-5 text-[var(--text-secondary)]">
-                        {description}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+
               </div>
             </aside>
 
@@ -312,6 +284,20 @@ export function AgentChatPage() {
                   </select>
                 </label>
               </div>
+
+                <ResourceExamples runtime={runtime} runtimeState={runtimeState} running={running} onRun={async (demo, request) => {
+                  setActiveDemoId(null)
+                  setRunning(true)
+                  setTurn({ demoId: 'resource', prompt: demo.title, server: demo.server, status: 'running', content: '' })
+                  try {
+                    const result = await request()
+                    setTurn({ demoId: 'resource', prompt: demo.title, server: demo.server, status: 'done', content: extractAgentResponseText(result.data), statusCode: result.status_code })
+                  } catch (cause) {
+                    setTurn({ demoId: 'resource', prompt: demo.title, server: demo.server, status: 'error', content: cause instanceof Error ? cause.message : '示例请求失败。' })
+                  } finally {
+                    setRunning(false)
+                  }
+                }} />
 
               <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6 md:px-8">
                 {!turn ? (
@@ -361,13 +347,13 @@ export function AgentChatPage() {
                               <AlertCircle className="mt-1 h-4 w-4 shrink-0" />
                               <span>{turn.content}</span>
                             </div>
-                            <button
+                            {turn.demoId !== 'resource' && <button
                               type="button"
                               onClick={retryDemo}
                               className="mt-3 rounded-full border border-[var(--border)] px-3 py-1.5 text-[13px] font-medium hover:bg-[var(--panel-soft)]"
                             >
                               重新运行
-                            </button>
+                            </button>}
                           </div>
                         ) : (
                           <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-7 text-[var(--text-primary)]">
