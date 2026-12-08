@@ -324,7 +324,7 @@ async def agent_login(request: AgentLoginRequest, db: Session = Depends(get_db))
                     "code": request.code,
                     "grant_type": "authorization_code",
                     "client_id": settings.agent_client_id,
-                    **({"client_secret": settings.agent_client_secret} if not settings.agent_pki_enabled else {}),
+                    "client_secret": settings.agent_client_secret,
                     "redirect_uri": settings.agent_redirect_uri,
                     "code_verifier": code_verifier,
                 },
@@ -420,7 +420,7 @@ async def _refresh_agent_token(session: AuthSession, db: Session) -> AgentTokenR
             request_body = {
                 "grant_type": "refresh_token", "refresh_token": session.agent_refresh_token,
                 "client_id": settings.agent_client_id,
-                **({"client_secret": settings.agent_client_secret} if not settings.agent_pki_enabled else {}),
+                "client_secret": settings.agent_client_secret,
             }
             logger.warning(
                 "Agent token refresh request: method=%s url=%s body=%s",
