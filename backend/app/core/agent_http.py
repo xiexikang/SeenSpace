@@ -10,7 +10,9 @@ logger = logging.getLogger("uvicorn.error.agent")
 
 
 def agent_http_client(timeout: float = 10.0) -> httpx.AsyncClient:
-    context = ssl.create_default_context(cafile=settings.agent_tls_ca_cert or None)
+    context = ssl.create_default_context()
+    if settings.agent_tls_ca_cert:
+        context.load_verify_locations(cafile=settings.agent_tls_ca_cert)
     if settings.agent_pki_enabled:
         try:
             context.load_cert_chain(settings.agent_tls_cert_chain, settings.agent_tls_private_key)
