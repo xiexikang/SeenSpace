@@ -32,6 +32,12 @@
     radial-gradient(circle at top right, rgba(227, 255, 127, 0.2), transparent 22%);
 }
 
+.agent-connection-page,
+.agent-chat-page {
+  --text-secondary: #5d6470;
+  --text-muted: #686f79;
+}
+
 .dark {
   color-scheme: dark;
   --background: #16181c;
@@ -56,6 +62,12 @@
   --hero-glow:
     radial-gradient(circle at top left, rgba(255, 74, 101, 0.16), transparent 34%),
     radial-gradient(circle at top right, rgba(227, 255, 127, 0.08), transparent 22%);
+}
+
+.dark .agent-connection-page,
+.dark .agent-chat-page {
+  --text-secondary: #b8bec8;
+  --text-muted: #9da4af;
 }
 
 * {

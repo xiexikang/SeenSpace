@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import * as Dialog from '@radix-ui/react-dialog'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { Bot, Check, ChevronRight, KeyRound, LogOut, NotebookPen, Palette, PanelLeftClose, PanelLeftOpen, Pencil, Star, X } from 'lucide-react'
+import { Bot, Check, ChevronRight, KeyRound, LogOut, MessageCircle, NotebookPen, Palette, PanelLeftClose, PanelLeftOpen, Pencil, Star, X } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import {
   getCurrentUser,
@@ -17,6 +17,11 @@ import logoUrl from '../../assets/logo.png'
 const primaryItems = [
   { label: '全部空间', icon: NotebookPen, to: '/', end: true },
   { label: '我的收藏', icon: Star, to: '/favorites', end: false },
+]
+
+const agentItems = [
+  { label: '智能体连接', icon: Bot, to: '/agent-connection' },
+  { label: '智能体对话', icon: MessageCircle, to: '/agent-chat' },
 ]
 
 const sidebarCollapsedStorageKey = 'seenspace-sidebar-collapsed'
@@ -168,7 +173,7 @@ export function LibrarySidebar() {
       </div>
 
       <nav className={cn('flex-1', isCollapsed ? 'px-4 pt-5' : 'px-4 pt-6')}>
-        <div className={cn('mb-3 px-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-muted)]', isCollapsed && 'sr-only')}>
+        <div className={cn('mb-3 px-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-secondary)]', isCollapsed && 'sr-only')}>
           内容分区
         </div>
         <div className={cn(isCollapsed ? 'flex flex-col items-center gap-1' : 'space-y-2')}>
@@ -197,20 +202,25 @@ export function LibrarySidebar() {
               <span className={cn(isCollapsed && 'sr-only')}>{label}</span>
             </NavLink>
           ))}
-          <NavLink
-              to="/agent-connection"
-              title={isCollapsed ? '智能体连接' : undefined}
-              className={({ isActive }) => cn(
-                'flex w-full items-center gap-3 rounded-[16px] border px-3 py-3 text-sm transition-colors',
-                isCollapsed && 'h-10 w-10 justify-center gap-0 rounded-full p-0',
-                isActive
-                  ? 'border-transparent bg-[color:color-mix(in_srgb,var(--accent)_88%,var(--panel)_12%)] !text-white shadow-[var(--shadow-sm)] [&_svg]:!text-white'
-                  : 'border-transparent bg-transparent text-[var(--text-secondary)] hover:border-[var(--border)] hover:bg-[var(--panel)] hover:text-[var(--text-primary)]',
-              )}
+          {agentItems.map(({ label, icon: Icon, to }) => (
+            <NavLink
+              key={label}
+              to={to}
+              title={isCollapsed ? label : undefined}
+              className={({ isActive }) =>
+                cn(
+                  'flex w-full items-center gap-3 rounded-[16px] border px-3 py-3 text-sm transition-colors',
+                  isCollapsed && 'h-10 w-10 justify-center gap-0 rounded-full p-0',
+                  isActive
+                    ? 'border-transparent bg-[color:color-mix(in_srgb,var(--accent)_88%,var(--panel)_12%)] !text-white shadow-[var(--shadow-sm)] [&_svg]:!text-white'
+                    : 'border-transparent bg-transparent text-[var(--text-secondary)] hover:border-[var(--border)] hover:bg-[var(--panel)] hover:text-[var(--text-primary)]',
+                )
+              }
             >
-              <Bot className="h-4 w-4" />
-              <span className={cn(isCollapsed && 'sr-only')}>智能体连接</span>
-          </NavLink>
+              <Icon className="h-4 w-4" />
+              <span className={cn(isCollapsed && 'sr-only')}>{label}</span>
+            </NavLink>
+          ))}
         </div>
       </nav>
 

@@ -89,11 +89,17 @@ LLM_MODEL=中转站提供的视觉模型 ID
 
 修改配置后需要重启 Python 后端。
 
-可选配置：
+数据库连接必须通过 `.env` 或当前终端环境变量配置：
 
 ```text
 DATABASE_URL=mysql+pymysql://seenspace:seenspace@127.0.0.1:3306/seenspace?charset=utf8mb4
+```
+
+其他可选配置：
+
+```text
 CORS_ORIGINS=["http://localhost:7788","http://127.0.0.1:7788"]
+SEED_DEMO=false
 LLM_API_KEY=你的 API Key
 LLM_BASE_URL=https://api.openai.com/v1
 LLM_MODEL=gpt-4o-mini
@@ -101,6 +107,7 @@ LLM_API_STYLE=chat_completions
 LLM_TIMEOUT_SECONDS=45
 AGENT_CLIENT_ID=你的 Agent Client ID
 AGENT_CLIENT_SECRET=轮换后的 Agent Client Secret
+AGENT_REDIRECT_URI=http://127.0.0.1:7788
 AGENT_ACCESS_CONTEXT_URL=http://你的 IAM 地址/auth/agent/oauth2/access-context
 ```
 
