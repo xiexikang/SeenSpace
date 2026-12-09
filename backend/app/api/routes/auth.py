@@ -331,7 +331,8 @@ async def agent_login(request: AgentLoginRequest, db: Session = Depends(get_db))
             )
             token_response.raise_for_status()
             token_payload = token_response.json()
-            logger.info("[IAM token] response_code=%s", token_payload.get("code"))
+            logger.info("[IAM token] response: code=%s msg=%s",
+                        token_payload.get("code"), token_payload.get("msg"))
             if token_payload.get("code") != 0:
                 raise ValueError(token_payload.get("msg") or "第三方令牌获取失败")
             token_data = AgentTokenResponse.model_validate(token_payload).data
