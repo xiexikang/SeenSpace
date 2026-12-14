@@ -7,6 +7,7 @@ import httpx
 import pytest
 
 from app.api.routes.auth import _refresh_agent_token, agent_login
+from app.core.agent_http import agent_http_client
 from app.core.config import settings
 from app.schemas.auth import AgentLoginRequest
 
@@ -42,6 +43,14 @@ def test_refresh_authentication_and_token_rotation(monkeypatch, pki_enabled):
     assert session.agent_refresh_token == "rt_new"
     assert session.agent_access_token_expires_at is not None
     assert commits == [True]
+
+
+def test_agent_http_ignores_pki_files_when_pki_is_disabled(monkeypatch):
+    monkeypatch.setattr(settings, "agent_pki_enabled", False)
+    monkeypatch.setattr(settings, "agent_tls_ca_cert", "C:/path/that/does/not/exist/root_ca.crt")
+
+    client = agent_http_client()
+    asyncio.run(client.aclose())
 
 
 def test_agent_login_sends_client_secret_with_mtls(monkeypatch):
