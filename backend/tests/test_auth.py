@@ -1,4 +1,6 @@
 import asyncio
+import base64
+import hashlib
 import json
 from datetime import datetime
 from types import SimpleNamespace
@@ -10,6 +12,8 @@ from pytest import MonkeyPatch
 
 from app.main import app
 from app.core.config import settings
+from app.core.database import SessionLocal
+from app.models.user import AgentAuthorizationSession
 from app.api.routes.auth import (
     _fetch_agent_runtime_access,
     _gateway_api_request,
@@ -555,10 +559,20 @@ def test_agent_authorize_url_uses_server_credentials(monkeypatch: MonkeyPatch) -
 
     assert response.status_code == 200
     assert response.json()["data"]["authorizeUrl"] == "https://agent.example/authorize"
-    assert calls == [{
-        "url": settings.agent_authorize_url,
-        "json": {"clientId": settings.agent_client_id, "clientSecret": settings.agent_client_secret},
-    }]
+    request = calls[0]
+    assert request["url"] == settings.agent_authorize_url
+    assert request["json"]["clientId"] == settings.agent_client_id
+    assert request["json"]["clientSecret"] == settings.agent_client_secret
+    assert request["json"]["code_challenge_method"] == "S256"
+
+    with SessionLocal() as db:
+        authorization_session = db.get(AgentAuthorizationSession, "state-1")
+        assert authorization_session is not None
+        verifier = authorization_session.code_verifier
+        challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode("ascii")).digest())
+        assert request["json"]["code_challenge"] == challenge.decode("ascii").rstrip("=")
+        db.delete(authorization_session)
+        db.commit()
 
 
 def test_agent_authorize_url_surfaces_upstream_business_error(monkeypatch: MonkeyPatch) -> None:
