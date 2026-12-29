@@ -4,7 +4,7 @@ import { LoaderCircle, ShieldCheck } from 'lucide-react'
 import { ProjectListPage } from '../../pages/projects/project-list-page'
 import { LoginPage } from '../../pages/auth/login-page'
 import { ProtectedRoute } from './protected-route'
-import { agentLogin } from '../../features/auth/services/auth-service'
+import { agentLogin, beginAgentLogin } from '../../features/auth/services/auth-service'
 import { LightToast } from '../../components/shared/light-toast'
 import { AgentConnectionPage } from '../../pages/auth/agent-connection-page'
 
@@ -29,27 +29,37 @@ function ApiErrorToast() {
   return <LightToast message={message} />
 }
 
-function AgentCallbackPage() {
+function AgentSsoPage() {
   const navigate = useNavigate()
   const [callback] = useState(() => {
     const params = new URLSearchParams(window.location.search)
     const code = params.get('code')
     const state = params.get('state')
     const expectedState = window.sessionStorage.getItem('seenspace-agent-oauth-state')
-    window.sessionStorage.removeItem('seenspace-agent-oauth-state')
-    return { code: code && state && expectedState === state ? code : null, state: state && expectedState === state ? state : null }
+    return {
+      code: code && state && expectedState === state ? code : null,
+      state: state && expectedState === state ? state : null,
+      startLogin: !params.has('code') && params.get('iam_sso') === '1',
+    }
   })
   const [error, setError] = useState('')
 
   useEffect(() => {
+    if (callback.startLogin) {
+      void beginAgentLogin().catch(() => setError('统一登录暂不可用，请重新发起登录。'))
+      return
+    }
     if (!callback.code) return
 
     void agentLogin(callback.code, callback.state!)
-      .then(() => navigate('/', { replace: true }))
+      .then(() => {
+        window.sessionStorage.removeItem('seenspace-agent-oauth-state')
+        navigate('/', { replace: true })
+      })
       .catch(() => setError('统一登录失败，请重新发起登录。'))
-  }, [callback.code, callback.state, navigate])
+  }, [callback.code, callback.state, callback.startLogin, navigate])
 
-  const message = !callback.code ? '统一登录校验失败，请重新发起登录。' : error
+  const message = callback.startLogin || callback.code ? error : '统一登录校验失败，请重新发起登录。'
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f7f8fa] px-6 text-center text-sm text-[#596170]">
@@ -84,9 +94,11 @@ function AgentCallbackPage() {
 
 function RootEntry() {
   const location = useLocation()
-  return new URLSearchParams(location.search).has('code') ? (
-    <AgentCallbackPage />
-  ) : (
+  const params = new URLSearchParams(location.search)
+  if (params.has('code') || params.get('iam_sso') === '1') {
+    return <AgentSsoPage key={location.search} />
+  }
+  return (
     <ProtectedRoute>
       <ProjectListPage />
     </ProtectedRoute>

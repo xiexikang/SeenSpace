@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { ArrowUpRight, Eye, EyeOff, Image, Palette, RefreshCw, Sparkles, X } from 'lucide-react'
 import logoUrl from '../../assets/logo.png'
 import { getAuthToken } from '../../lib/api-client'
-import { getAgentAuthorizeUrl, getCaptcha, login, register, type CaptchaResponse } from '../../features/auth/services/auth-service'
+import { beginAgentLogin, getCaptcha, login, register, type CaptchaResponse } from '../../features/auth/services/auth-service'
 
 type AuthMode = 'login' | 'register'
 
@@ -176,12 +176,7 @@ export function LoginPage() {
     setAgentError('')
     setIsAgentSubmitting(true)
     try {
-      const response = await getAgentAuthorizeUrl()
-      if (!response?.authorizeUrl || !response?.state) {
-        throw new Error('Invalid agent authorization response')
-      }
-      window.sessionStorage.setItem('seenspace-agent-oauth-state', response.state)
-      window.location.assign(response.authorizeUrl)
+      await beginAgentLogin()
     } catch (error) {
       setAgentError(error instanceof Error ? error.message : '智能体统一登录暂不可用，请稍后重试。')
       setIsAgentSubmitting(false)

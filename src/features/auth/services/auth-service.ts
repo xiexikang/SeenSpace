@@ -55,11 +55,28 @@ export type AgentAccessContext = {
 }
 
 let agentLoginRequest: { code: string; state: string; promise: Promise<AuthUser> } | null = null
+let agentAuthorizeRequest: Promise<void> | null = null
 let currentUserRequest: Promise<AuthUser> | null = null
 const agentLoginMarkerKey = 'seenspace-agent-login'
 
 export function getAgentAuthorizeUrl() {
   return apiPost<AgentAuthorizeResponse>('/api/auth/agent/getAuthorizeUrl')
+}
+
+export function beginAgentLogin() {
+  if (agentAuthorizeRequest) return agentAuthorizeRequest
+  agentAuthorizeRequest = getAgentAuthorizeUrl()
+    .then((response) => {
+      if (!response?.authorizeUrl || !response.state) {
+        throw new Error('智能体授权响应格式无效。')
+      }
+      window.sessionStorage.setItem('seenspace-agent-oauth-state', response.state)
+      window.location.replace(response.authorizeUrl)
+    })
+    .finally(() => {
+      agentAuthorizeRequest = null
+    })
+  return agentAuthorizeRequest
 }
 
 export async function agentLogin(code: string, state: string) {
