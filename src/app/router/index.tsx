@@ -59,6 +59,8 @@ function AgentSsoPage() {
       .catch(() => setError('统一登录失败，请重新发起登录。'))
   }, [callback.code, callback.state, callback.startLogin, navigate])
 
+  if (callback.startLogin && !error) return null
+
   const message = callback.startLogin || callback.code ? error : '统一登录校验失败，请重新发起登录。'
 
   return (

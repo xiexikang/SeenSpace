@@ -27,14 +27,15 @@ function renderEntry(url: string) {
 }
 
 describe('workbench agent entry', () => {
-  it('automatically starts SSO without showing the local login page', async () => {
+  it('automatically starts SSO silently', async () => {
     vi.mocked(beginAgentLogin).mockResolvedValue()
 
     renderEntry('/?iam_sso=1')
 
     await waitFor(() => expect(beginAgentLogin).toHaveBeenCalled())
     expect(screen.queryByText('本地登录页面')).toBeNull()
-    expect(screen.getByText('正在统一登录')).toBeTruthy()
+    expect(screen.queryByText('正在统一登录')).toBeNull()
+    expect(screen.queryByRole('main')).toBeNull()
   })
 
   it('shows an error when automatic authorization fails', async () => {
